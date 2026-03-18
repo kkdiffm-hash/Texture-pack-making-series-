@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Phoenix Texture Factory | Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #00f2ff; --bg: #05070a; --card: #111827; --border: #1e293b; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Outfit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: white; overflow-x: hidden; touch-action: manipulation; }
+
+        /* --- 1. FIXED & RESPONSIVE INTRO ANIMATION --- */
+        #intro-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%; background: #000;
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+            text-align: center; padding: 20px; /* Padding for mobile */
+            animation: finalFadeOut 1s forwards 3.5s; /* Auto hide after 3.5s */
+        }
+        
+        .intro-content {
+            opacity: 0;
+            animation: modernFadeIn 1s ease-out 0.5s forwards;
+        }
+
+        .intro-title {
+            font-size: 1.6rem; /* Good size for Mobile */
+            font-weight: 800; color: #fff;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .intro-subtitle {
+            font-size: 0.9rem; color: #94a3b8;
+            font-weight: 300;
+            max-width: 250px; /* Force text break on small screens */
+            margin: 0 auto;
+        }
+
+        .accent-text { color: var(--accent); }
+
+        @keyframes modernFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes finalFadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        /* --- 2. Main Page Layout --- */
+        nav { 
+            display: flex; justify-content: center; gap: 10px; padding: 15px; 
+            background: #0a0e14; border-bottom: 1px solid var(--border); 
+            position: sticky; top:0; z-index: 100;
+        }
+        .nav-btn { 
+            background: none; border: 1px solid #334155; color: #94a3b8; 
+            padding: 8px 18px; border-radius: 30px; cursor: pointer; 
+            transition: 0.3s; font-weight: 600; font-size: 0.8rem;
+        }
+        .nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); box-shadow: 0 0 15px rgba(0,242,255,0.3); }
+
+        .section { display: none; padding: 15px; max-width: 1000px; margin: 0 auto; animation: slideUp 0.5s ease-out; }
+        .section.active { display: block; }
+        @keyframes slideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+        /* Search Section */
+        .search-container { margin-bottom: 20px; }
+        .search-bar { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: white; outline: none; font-size: 0.9rem; }
+        .search-bar:focus { border-color: var(--accent); }
+
+        /* Creation Hub Grid (Responsive Swords) */
+        .sword-grid { 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); /* Slightly smaller for mobile */
+            gap: 10px; margin-bottom: 40px;
+        }
+        .sword-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .sword-card:hover { border-color: var(--accent); background: rgba(0,242,255,0.05); }
+        .sword-card img { width: 50px; height: 50px; image-rendering: pixelated; margin-bottom: 8px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
+        .sword-card p { font-size: 0.75rem; color: #94a3b8; font-weight: 500; }
+
+        /* Upload Modal & Preview */
+        .modal { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background: #0f172a; border: 1px solid var(--accent); padding: 25px; border-radius: 16px; z-index: 1001; width: 90%; max-width: 360px; text-align: center; box-shadow: 0 0 40px rgba(0,0,0,0.7); }
+        .overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; backdrop-filter: blur(5px); }
+        #preview-box { width: 100px; height: 100px; border: 2px dashed #334155; margin: 15px auto; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0a0e14; }
+        #preview-img { max-width: 100%; max-height: 100%; display: none; image-rendering: pixelated; }
+
+        /* Buttons (Touch Friendly) */
+        .btn { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 0.9rem; -webkit-appearance: none; }
+        .btn-up { background: var(--accent); color: #000; }
+        .btn-up:hover { background: #fff; transform: scale(1.02); }
+        .btn-close { background: #1e293b; color: white; }
+
+        /* Gallery Section */
+        .gallery-title { font-size: 1.1rem; color: #94a3b8; font-weight: 700; border-left: 3px solid var(--accent); padding-left: 8px; margin-bottom: 15px; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+        .gallery-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
+        .gallery-card img { width: 100%; height: 90px; object-fit: contain; border-radius: 6px; margin-bottom: 8px; background: #0a0e14; image-rendering: pixelated; }
+        .gallery-card p { font-size: 0.7rem; color: #fff; font-weight: 500; margin-bottom: 5px; }
+        .dl-btn { font-size: 0.7rem; color: var(--accent); text-decoration: none; border: 1px solid var(--accent); padding: 4px 8px; border-radius: 4px; display: inline-block; transition: 0.2s; }
+        .dl-btn:hover { background: var(--accent); color: #000; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <div class="intro-content">
+            <h1 class="intro-title">You're a Part<br>of making <span class="accent-text">Texture Pack</span></h1>
+            <p class="intro-subtitle">with your suggestion...</p>
+        </div>
+    </div>
+
+    <nav>
+        <button class="nav-btn active" onclick="showTab('create')">CREATION HUB</button>
+        <button class="nav-btn" onclick="showTab('gallery')">UPLOAD GALLERY</button>
+    </nav>
+
+    <main>
+        <div id="create" class="section active">
+            <div class="search-container">
+                <input type="text" class="search-bar" id="createSearch" placeholder="Find Sword Type..." onkeyup="filterSwords()">
+            </div>
+            <div class="sword-grid" id="swordList">
+                </div>
+        </div>
+
+        <div id="gallery" class="section">
+            <div class="search-container">
+                <input type="text" class="search-bar" id="gallerySearch" placeholder="Find Uploaded Texture..." onkeyup="filterGallery()">
+            </div>
+            <h2 class="gallery-title">Live Textures</h2>
+            <div class="gallery-grid" id="textureFeed">
+                </div>
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay" onclick="closePopup()"></div>
+    <div class="modal" id="uploadModal">
+        <h3 id="mTitle" style="font-size: 1.1rem;">Sword Name</h3>
+        <div id="preview-box">
+            <span id="preview-label" style="color:#4b5563; font-size:0.7rem;">Preview</span>
+            <img id="preview-img" src="">
+        </div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handlePreview()">
+        <button class="btn btn-close" onclick="document.getElementById('fileInput').click()">Select Texture (.png)</button>
+        <button class="btn btn-up" id="finalUploadBtn" onclick="uploadToFirebase()" style="display:none;">Upload to Cloud</button>
+        <button class="btn btn-close" style="background:#111827;" onclick="closePopup()">Cancel</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = { databaseURL: "https://phoenix-f1ea9-default-rtdb.asia-southeast1.firebasedatabase.app" };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Verification & Optimized Source
+        const swords = [
+            { name: "Wooden Sword", img: "https://minecraft.wiki/images/Wooden_Sword_JE2_BE2.png" },
+            { name: "Stone Sword", img: "https://minecraft.wiki/images/Stone_Sword_JE2_BE2.png" },
+            { name: "Iron Sword", img: "https://minecraft.wiki/images/Iron_Sword_JE2_BE2.png" },
+            { name: "Golden Sword", img: "https://minecraft.wiki/images/Golden_Sword_JE3_BE2.png" },
+            { name: "Diamond Sword", img: "https://minecraft.wiki/images/Diamond_Sword_JE3_BE3.png" },
+            { name: "Netherite Sword", img: "https://minecraft.wiki/images/Netherite_Sword_JE2_BE2.png" }
+        ];
+
+        let selectedSwordName = "";
+        let galleryData = [];
+
+        // Tab Switcher
+        window.showTab = (tabId) => {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            // Highlight current button
+            const activeBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.innerText.includes(tabId.toUpperCase()));
+            if(activeBtn) activeBtn.classList.add('active');
+        };
+
+        // Render Creation Hub
+        const swordList = document.getElementById('swordList');
+        function renderSwords(list) {
+            swordList.innerHTML = list.map(s => `
+                <div class="sword-card" onclick="openPopup('${s.name}')">
+                    <img src="${s.img}">
+                    <p>${s.name}</p>
+                </div>
+            `).join('');
+        }
+        renderSwords(swords);
+
+        // Upload/Preview Logic
+        window.openPopup = (name) => {
+            selectedSwordName = name;
+            document.getElementById('mTitle').innerText = name;
+            document.getElementById('uploadModal').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        window.closePopup = () => {
+            document.getElementById('uploadModal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('preview-img').style.display = 'none';
+            document.getElementById('preview-label').style.display = 'block';
+            document.getElementById('finalUploadBtn').style.display = 'none';
+        }
+
+        window.handlePreview = () => {
+            const file = document.getElementById('fileInput').files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.getElementById('preview-img');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    document.getElementById('preview-label').style.display = 'none';
+                    document.getElementById('finalUploadBtn').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Firebase Cloud Save
+        window.uploadToFirebase = () => {
+            const imgData = document.getElementById('preview-img').src;
+            const newPostRef = push(ref(db, 'phoenix_final_v4/')); // New Clean Path
+            set(newPostRef, {
+                name: selectedSwordName,
+                image: imgData,
+                time: Date.now()
+            }).then(() => {
+                alert("SUCCESS!\nFile saved. Check in 'Upload Gallery'.");
+                closePopup();
+                showTab('gallery');
+            });
+        }
+
+        // Live Gallery (V4 Path)
+        onValue(ref(db, 'phoenix_final_v4/'), (snapshot) => {
+            const data = snapshot.val();
+            galleryData = data ? Object.values(data).reverse() : [];
+            displayGallery(galleryData);
+        });
+
+        function displayGallery(list) {
+            const feed = document.getElementById('textureFeed');
+            feed.innerHTML = list.map(t => `
+                <div class="gallery-card">
+                    <img src="${t.image}">
+                    <p>${t.name}</p>
+                    <a href="${t.image}" download="Phoenix_${t.name}_Texture.png" class="dl-btn">DOWNLOAD</a>
+                </div>
+            `).join('');
+        }
+
+        // Search Filters
+        window.filterSwords = () => {
+            const term = document.getElementById('createSearch').value.toLowerCase();
+            renderSwords(swords.filter(s => s.name.toLowerCase().includes(term)));
+        }
+
+        window.filterGallery = () => {
+            const term = document.getElementById('gallerySearch').value.toLowerCase();
+            displayGallery(galleryData.filter(t => t.name.toLowerCase().includes(term)));
+        }
+
+    </script>
+</body>
+</html>
